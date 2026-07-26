@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 1. Users Collection
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.keys().hasAll(['id', 'name', 'email', 'role', 'createdAt']);
+      allow update: if isSignedIn() && isOwner(userId);
+    }
+
+    // 2. Classrooms and Subcollections
+    match /classrooms/{classroomId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.keys().hasAll(['id', 'name', 'teacherId', 'teacherName', 'code', 'createdAt']);
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && resource.data.teacherId == request.auth.uid;
+
+      // Class materials
+      match /materials/{materialId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+      }
+
+      // Class polls and response tracking
+      match /polls/{pollId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+
+        match /responses/{studentId} {
+          allow read, write: if isSignedIn();
+        }
+      }
+
+      // Class exams and results (with focus tracking)
+      match /exams/{examId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+
+        match /results/{studentId} {
+          allow read, write: if isSignedIn();
+        }
+      }
+
+      // Class homeworks and submissions
+      match /homeworks/{homeworkId} {
+        allow read: if isSignedIn();
+        allow write: if isSignedIn();
+
+        match /submissions/{studentId} {
+          allow read, write: if isSignedIn();
+        }
+      }
+
+      // Live presence and focus tracking
+      match /students/{studentId} {
+        allow read, write: if isSignedIn();
+      }
+    }
+  }
+}

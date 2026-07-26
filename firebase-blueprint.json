@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["teacher", "student"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "role", "createdAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Virtual classroom containing real-time stream status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "activeSession": {
+          "type": "object",
+          "properties": {
+            "activeType": { "type": "string", "enum": ["none", "material", "poll", "exam"] },
+            "activeId": { "type": "string" },
+            "currentPage": { "type": "number" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      },
+      "required": ["id", "name", "teacherId", "teacherName", "code", "createdAt"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Classroom material item such as video, link, or text content",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["image", "video", "link", "text"] },
+        "url": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "createdAt"]
+    },
+    "Poll": {
+      "title": "Poll",
+      "description": "Quick class poll or question created by teacher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "question": { "type": "string" },
+        "options": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "question", "options", "createdAt"]
+    },
+    "PollResponse": {
+      "title": "PollResponse",
+      "description": "A single student's response to an interactive poll",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentName": { "type": "string" },
+        "selectedOption": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentName", "selectedOption", "submittedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Exam created by a teacher containing a list of questions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "questions", "createdAt"]
+    },
+    "ExamResult": {
+      "title": "ExamResult",
+      "description": "Student's answers, score, strikes, and lock status for an exam",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentName": { "type": "string" },
+        "answers": { "type": "object" },
+        "score": { "type": "number" },
+        "strikes": { "type": "number" },
+        "isCompleted": { "type": "boolean" },
+        "isLockedOut": { "type": "boolean" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentName", "answers", "score", "strikes", "isCompleted", "submittedAt"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Homework assignment created by a teacher with deadline details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "deadline": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "createdAt"]
+    },
+    "HomeworkSubmission": {
+      "title": "HomeworkSubmission",
+      "description": "Homework submission uploaded by a student",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentName": { "type": "string" },
+        "textAnswer": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["submitted", "approved", "rejected"] },
+        "grade": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentName", "textAnswer", "status", "submittedAt"]
+    },
+    "ClassroomStudent": {
+      "title": "ClassroomStudent",
+      "description": "Presence, tracking, and lock-out status monitor for a student in a classroom",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "isOnline": { "type": "boolean" },
+        "isFocused": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "isOnline", "isFocused", "lastActiveAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User account configurations"
+    },
+    "/classrooms/{classroomId}": {
+      "schema": "Classroom",
+      "description": "Core classroom entity"
+    },
+    "/classrooms/{classroomId}/materials/{materialId}": {
+      "schema": "Material",
+      "description": "Ders materyalleri playlist"
+    },
+    "/classrooms/{classroomId}/polls/{pollId}": {
+      "schema": "Poll",
+      "description": "Real-time class questions or quick polls"
+    },
+    "/classrooms/{classroomId}/polls/{pollId}/responses/{studentId}": {
+      "schema": "PollResponse",
+      "description": "Student answers for quick polls"
+    },
+    "/classrooms/{classroomId}/exams/{examId}": {
+      "schema": "Exam",
+      "description": "Dynamic time-constrained exam definitions"
+    },
+    "/classrooms/{classroomId}/exams/{examId}/results/{studentId}": {
+      "schema": "ExamResult",
+      "description": "Live reporting of student exam progress, scores, and strikes"
+    },
+    "/classrooms/{classroomId}/homeworks/{homeworkId}": {
+      "schema": "Homework",
+      "description": "Teacher assigned homeworks"
+    },
+    "/classrooms/{classroomId}/homeworks/{homeworkId}/submissions/{studentId}": {
+      "schema": "HomeworkSubmission",
+      "description": "Homework submitted by a student"
+    },
+    "/classrooms/{classroomId}/students/{studentId}": {
+      "schema": "ClassroomStudent",
+      "description": "Live user tracking for screen lock monitor, presence/focus tracking"
+    }
+  }
+}
