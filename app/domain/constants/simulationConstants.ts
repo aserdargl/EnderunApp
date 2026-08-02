@@ -1,4 +1,8 @@
 export const TIME_STEP_SECONDS = 1 / 60;
+export const RK4_HALF_STEP_SCALE = 0.5;
+export const RK4_FULL_STEP_SCALE = 1;
+export const RK4_WEIGHT_DIVISOR = 6;
+export const RK4_MIDDLE_WEIGHT = 2;
 export const DURATION_SECONDS = 8;
 export const ANIMATION_INTERVAL_MS = 17;
 export const DEFAULT_MASS_KG = 5;

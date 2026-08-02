@@ -15,7 +15,6 @@ export type DerivedParameterId = typeof DERIVED_PARAMETER_IDS[keyof typeof DERIV
 export interface EquationParameterProfile {
   readonly parameterIds: readonly SimulationParameterId[];
   readonly derivedParameterIds: readonly DerivedParameterId[];
-  readonly usesDerivedStiffness: boolean;
 }
 
 const INITIAL_CONDITION_IDS = [IDS.initialPosition, IDS.initialVelocity] as const;
@@ -23,9 +22,9 @@ const SPRING_GEOMETRY_IDS = [IDS.youngModulus, IDS.poissonRatio, IDS.materialDen
 
 const DERIVED = DERIVED_PARAMETER_IDS;
 const PROFILES: Readonly<Partial<Record<EquationId, EquationParameterProfile>>> = {
-  [EQUATION_IDS.basic]: createProfile([IDS.stiffness, IDS.mass, ...INITIAL_CONDITION_IDS], [], false),
-  [EQUATION_IDS.damped]: createProfile([IDS.stiffness, IDS.mass, IDS.damping, ...INITIAL_CONDITION_IDS], [DERIVED.effectiveMass], false),
-  [EQUATION_IDS.helical]: createProfile([IDS.mass, ...SPRING_GEOMETRY_IDS], [DERIVED.shearModulus, DERIVED.stiffness, DERIVED.springMass, DERIVED.effectiveMass], true),
+  [EQUATION_IDS.basic]: createProfile([IDS.stiffness, IDS.mass, ...INITIAL_CONDITION_IDS], []),
+  [EQUATION_IDS.damped]: createProfile([IDS.stiffness, IDS.mass, IDS.damping, ...INITIAL_CONDITION_IDS], []),
+  [EQUATION_IDS.helical]: createProfile([IDS.mass, ...SPRING_GEOMETRY_IDS, ...INITIAL_CONDITION_IDS], [DERIVED.shearModulus, DERIVED.stiffness, DERIVED.springMass, DERIVED.effectiveMass]),
 };
 
 /** Returns the editable inputs and calculation mode for the selected equation. */
@@ -37,9 +36,9 @@ export function getEquationParameterProfile(id: EquationId, orientation: SystemO
 function createCompleteProfile(orientation: SystemOrientation): EquationParameterProfile {
   const derivedIds: readonly DerivedParameterId[] = [DERIVED.shearModulus, DERIVED.stiffness, DERIVED.effectiveMass];
   const values = orientation === SYSTEM_ORIENTATIONS.vertical ? [...derivedIds, DERIVED.staticExtension] : derivedIds;
-  return createProfile([IDS.mass, ...SPRING_GEOMETRY_IDS, IDS.damping, IDS.friction, ...INITIAL_CONDITION_IDS], values, true);
+  return createProfile([IDS.mass, ...SPRING_GEOMETRY_IDS, IDS.damping, IDS.friction, ...INITIAL_CONDITION_IDS], values);
 }
 
-function createProfile(parameterIds: readonly SimulationParameterId[], derivedParameterIds: readonly DerivedParameterId[], usesDerivedStiffness: boolean): EquationParameterProfile {
-  return { parameterIds, derivedParameterIds, usesDerivedStiffness };
+function createProfile(parameterIds: readonly SimulationParameterId[], derivedParameterIds: readonly DerivedParameterId[]): EquationParameterProfile {
+  return { parameterIds, derivedParameterIds };
 }

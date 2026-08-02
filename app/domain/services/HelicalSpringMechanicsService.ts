@@ -38,7 +38,8 @@ export class HelicalSpringMechanicsService implements ISpringMechanicsService {
 
   private createResult(state: SpringMassState, geometry: ReturnType<HelicalSpringMechanicsService["getGeometry"]>, shearModulusPa: number, stiffnessNPerM: number): SpringMechanics {
     const springMassKg = this.getSpringMass(state, geometry);
-    const effectiveMassKg = state.massKg + springMassKg / EFFECTIVE_SPRING_MASS_DIVISOR;
+    const movingSpringMassKg = state.isSpringMassIncluded ? springMassKg / EFFECTIVE_SPRING_MASS_DIVISOR : 0;
+    const effectiveMassKg = state.massKg + movingSpringMassKg;
     const naturalFrequencyHz = Math.sqrt(stiffnessNPerM / effectiveMassKg) / ANGULAR_FREQUENCY_DIVISOR;
     const dampingRatio = state.dampingNsPerM / (2 * Math.sqrt(stiffnessNPerM * effectiveMassKg));
     const solidLengthM = (state.activeCoilCount + INACTIVE_END_COIL_COUNT) * geometry.wireDiameterM;

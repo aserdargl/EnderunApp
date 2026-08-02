@@ -1,10 +1,10 @@
 import type { SystemOrientation } from "./SystemOrientation";
+import type { SpringMassModel } from "./SpringMassModel";
 
-export interface SpringMassState {
+export interface SpringMassState extends SpringMassModel {
   readonly orientation: SystemOrientation;
   readonly massKg: number;
   readonly stiffnessNPerM: number;
-  readonly isStiffnessDerived: boolean;
   readonly dampingNsPerM: number;
   readonly frictionCoefficient: number;
   readonly youngModulusGPa: number;

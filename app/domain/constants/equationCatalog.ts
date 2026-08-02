@@ -30,11 +30,10 @@ function createBasicEquation(): EquationDefinition {
 function createDampedEquation(): EquationDefinition {
   return {
     id: EQUATION_IDS.damped, title: UI_COPY.dampedSpringMassModel, description: UI_COPY.dampedSpringMassDescription,
-    preview: "mₑff q̈ + cq̇ + kq = 0", previewNotationId: EQUATION_NOTATION_IDS.dampedMotion,
+    preview: "m q̈ + cq̇ + kq = 0", previewNotationId: EQUATION_NOTATION_IDS.dampedMotion,
     lines: [
-      createLine(UI_COPY.effectiveMass, "mₑff = m + mₛ/3", EQUATION_NOTATION_IDS.effectiveMass),
       createLine(UI_COPY.viscousDampingForce, "Fᶜ = −cq̇", EQUATION_NOTATION_IDS.dampingForce),
-      createLine(UI_COPY.equationOfMotion, "mₑff q̈ + cq̇ + kq = 0", EQUATION_NOTATION_IDS.dampedMotion),
+      createLine(UI_COPY.equationOfMotion, "m q̈ + cq̇ + kq = 0", EQUATION_NOTATION_IDS.dampedMotion),
     ],
   };
 }
@@ -49,6 +48,7 @@ function createHelicalEquation(): EquationDefinition {
       createLine(UI_COPY.wireLength, "Lw = πD(Nₐ + 2)", EQUATION_NOTATION_IDS.wireLength),
       createLine(UI_COPY.springMass, "mₛ = ρLw(πd²/4)", EQUATION_NOTATION_IDS.springMass),
       createLine(UI_COPY.effectiveMass, "mₑff = m + mₛ/3", EQUATION_NOTATION_IDS.effectiveMass),
+      createLine(UI_COPY.equationOfMotion, "mₑff q̈ + kq = 0", EQUATION_NOTATION_IDS.helicalMotion),
     ],
   };
 }

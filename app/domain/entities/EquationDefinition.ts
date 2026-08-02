@@ -18,6 +18,7 @@ export const EQUATION_NOTATION_IDS = {
   springStiffness: "spring-stiffness",
   wireLength: "wire-length",
   springMass: "spring-mass",
+  helicalMotion: "helical-motion",
   horizontalSystem: "horizontal-system",
   stickingCondition: "sticking-condition",
   staticExtension: "static-extension",

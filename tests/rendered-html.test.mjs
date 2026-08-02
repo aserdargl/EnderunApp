@@ -530,27 +530,27 @@ test("opens motion and graph panels through one synchronized external-window pat
 });
 
 test("switches stiffness between direct and geometry-derived sources", async () => {
-  const [state, solver, force, parameterIds, profile, studio, mechanics] = await Promise.all([
+  const [state, solver, force, parameterIds, modelCatalog, stateBuilder, mechanics] = await Promise.all([
     readFile(new URL("../app/domain/entities/SpringMassState.ts", import.meta.url), "utf8"),
-    readFile(new URL("../app/infrastructure/Rk4SpringMassSolver.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/infrastructure/HybridSpringMassSolver.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/domain/services/SpringForceService.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/domain/constants/simulationParameterIds.ts", import.meta.url), "utf8"),
-    readFile(new URL("../app/presentation/constants/equationParameterProfiles.ts", import.meta.url), "utf8"),
-    readStudioSources(),
+    readFile(new URL("../app/domain/constants/equationModelCatalog.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/presentation/services/SpringMassStateBuilder.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/domain/services/HelicalSpringMechanicsService.ts", import.meta.url), "utf8"),
   ]);
   assert.match(state, /readonly stiffnessNPerM/);
-  assert.match(state, /readonly isStiffnessDerived/);
+  assert.match(state, /extends SpringMassModel/);
   assert.match(parameterIds, /stiffness: "stiffnessNPerM"/);
-  assert.match(profile, /EQUATION_IDS\.basic[^\n]*false/);
-  assert.match(profile, /EQUATION_IDS\.helical[^\n]*true/);
-  assert.match(studio, /parameterProfile\.usesDerivedStiffness/);
+  assert.match(modelCatalog, /BASIC_MODEL[^\n]*false, false, false, false/);
+  assert.match(modelCatalog, /HELICAL_MODEL[^\n]*true, true, false, false/);
+  assert.match(stateBuilder, /getEquationModel\(equationId, orientation\)/);
   assert.match(solver, /forceService\.calculate/);
   assert.match(force, /mechanics\.stiffnessNPerM/);
   assert.match(force, /mechanics\.effectiveMassKg/);
   assert.match(mechanics, /wireDiameterM \*\* 4/);
   assert.match(mechanics, /state\.isStiffnessDerived \? derivedStiffnessNPerM : state\.stiffnessNPerM/);
-  assert.match(mechanics, /springMassKg \/ EFFECTIVE_SPRING_MASS_DIVISOR/);
+  assert.match(mechanics, /state\.isSpringMassIncluded \? springMassKg \/ EFFECTIVE_SPRING_MASS_DIVISOR : 0/);
 });
 
 test("filters parameter inputs through the selected equation profile", async () => {
@@ -1049,7 +1049,8 @@ test("renders one selected metric through the central graph system", async () =>
   assert.match(adapter, /xAxisLabel=\{UI_COPY\.graphXAxis\}/);
   assert.match(selector, /<select[^>]*value=\{props\.value\}[^>]*onChange=\{change\}/);
   assert.match(catalog, /graphMetricDisplacement[\s\S]*graphMetricMechanicalEnergy/);
-  assert.match(catalog, /SYSTEM_ORIENTATIONS\.vertical[\s\S]*item\.id !== IDS\.frictionForce/);
+  assert.match(catalog, /getEquationModel\(equationId, orientation\)/);
+  assert.match(catalog, /id === IDS\.frictionForce[\s\S]*model\.isFrictionIncluded/);
   assert.doesNotMatch(service, /positionM|maxPositionM/);
   assert.match(styles, /--graph-heading-font-size:\s*10pt/);
   assert.match(styles, /--graph-tick-font-size:\s*8pt/);

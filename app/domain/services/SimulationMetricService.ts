@@ -18,7 +18,7 @@ export class SimulationMetricService {
 
   private createCalculators(state: SpringMassState, mechanics: SpringMechanics): Record<SimulationMetricId, MetricCalculator> {
     const spring = (sample: SimulationSample) => -mechanics.stiffnessNPerM * sample.positionM;
-    const damping = (sample: SimulationSample) => -state.dampingNsPerM * sample.velocityMPerS;
+    const damping = (sample: SimulationSample) => state.isDampingIncluded ? -state.dampingNsPerM * sample.velocityMPerS : 0;
     const net = (sample: SimulationSample) => this.getAcceleration(sample, state, mechanics) * mechanics.effectiveMassKg;
     const kinetic = (sample: SimulationSample) => ENERGY_QUADRATIC_FACTOR * mechanics.effectiveMassKg * sample.velocityMPerS ** 2;
     const potential = (sample: SimulationSample) => ENERGY_QUADRATIC_FACTOR * mechanics.stiffnessNPerM * sample.positionM ** 2;
@@ -44,4 +44,3 @@ export class SimulationMetricService {
     return this.forceService.calculate(state, mechanics, sample.positionM, sample.velocityMPerS).velocity;
   }
 }
-
